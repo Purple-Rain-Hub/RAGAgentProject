@@ -2,6 +2,7 @@ import asyncio
 from dotenv import load_dotenv
 from llama_index.core import SimpleDirectoryReader, VectorStoreIndex
 from llama_index.core.agent.workflow import FunctionAgent
+from llama_index.core.workflow import Context
 from llama_index.llms.openai import OpenAI
 
 load_dotenv()
@@ -25,10 +26,13 @@ agent = FunctionAgent(
     system_prompt="""Sei un assistente che cerca tra i documenti per rispondere a delle domande"""
 )
 
+# Creiamo il context e poi glielo forniamo ad ogni query
+ctx = Context(agent)
+
 async def main():
-    response = await agent.run(
-        "Cosa ha fatto alle 12:00? E un ora dopo?"
-    )
+    print("Inserisci la tua domanda: ")
+    query = input()
+    response = await agent.run(query, ctx=ctx)
     print(response)
 
 if __name__ == "__main__":
