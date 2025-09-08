@@ -55,6 +55,7 @@ async def main():
         while True:
             print("\n Inserisci la tua domanda (scrivi \"exit\" per uscire o \"reset\" per resettare la chat): \n")
             query = input()
+            print("\n")
             if query == "exit":
                 break
             if query == "reset":
@@ -65,7 +66,7 @@ async def main():
             print(response)
             print("==================")
     except Exception as e:
-        print("\nErrore nella funzione main: " + e)
+        print("\nErrore nella funzione main: " + str(e))
 
 if __name__ == "__main__":
     asyncio.run(main())
