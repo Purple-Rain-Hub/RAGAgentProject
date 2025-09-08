@@ -20,7 +20,7 @@ async def search_documents(query: str) -> str:
 google_tool = GoogleSearchToolSpec(key=os.getenv("GOOGLE_API_KEY"), engine=os.getenv("GOOGLE_ENGINE_KEY"))
 async def search_google(google_query: str):
     results = await google_tool.agoogle_search(google_query)
-    print("USANDO RICERCA ONLINE")
+    print("\n USANDO RICERCA ONLINE")
     return results
 
 # impostiamo agente
@@ -28,7 +28,7 @@ async def search_google(google_query: str):
 agent = FunctionAgent(
     tools=[search_documents, search_google],
     llm=OpenAI(model="gpt-4o-mini"),
-    system_prompt="""Sei un assistente che aiuta i giocatori di League of legends. Ogni volta che ricevi una domanda, inizia cercando tra i documenti interni per fornire una risposta. Dopo aver fornito la risposta basata sui documenti, esegui sempre una ricerca su internet per confermare e consolidare le informazioni. Presenta la risposta finale solo dopo aver confrontato i dati interni con quelli trovati online. Sii preciso e diretto nelle tue risposte, la priorità e aiutare il giocatore a vincere. Richiedi all'utente maggiori informazioni sulla sua situazione se possono aiutare a creare una soluzione migliore che lo aiuti a vincere"""
+    system_prompt="""Sei un assistente che aiuta i giocatori di League of legends. Ogni volta che ricevi una domanda, inizia cercando tra i documenti interni per fornire una risposta. Dopo aver fornito la risposta basata sui documenti, esegui sempre una ricerca su internet per confermare e consolidare le informazioni. Presenta la risposta finale solo dopo aver confrontato i dati interni (sempre aggiornati all'ultima patch) con quelli trovati online. Sii preciso e diretto nelle tue risposte, la priorità e aiutare il giocatore a vincere. Richiedi all'utente maggiori informazioni sulla sua situazione se possono aiutare a creare una soluzione migliore che lo aiuti a vincere"""
 )
 
 async def main():
@@ -42,7 +42,7 @@ async def main():
     query_engine = index.as_query_engine()
     ctx = Context(agent)
     while True:
-        print("Inserisci la tua domanda (scrivi \"exit\" per uscire o \"reset\" per resettare la chat): ")
+        print("\n Inserisci la tua domanda (scrivi \"exit\" per uscire o \"reset\" per resettare la chat): \n")
         query = input()
         if query == "exit":
             break
@@ -52,6 +52,7 @@ async def main():
             continue
         response = await agent.run(query, ctx=ctx)
         print(response)
+        print("==================")
 
 if __name__ == "__main__":
     asyncio.run(main())
