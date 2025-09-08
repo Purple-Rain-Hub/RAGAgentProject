@@ -2,7 +2,7 @@ from llama_index.core import StorageContext, load_index_from_storage
 from llama_index.core import VectorStoreIndex, SimpleDirectoryReader, Settings
 from llama_index.core.node_parser import SentenceSplitter
 from llama_index.embeddings.openai import OpenAIEmbedding
-from llama_index.readers.file import JSONReader
+from llama_index.readers.json import JSONReader
 import os
 
 
@@ -92,15 +92,12 @@ def _load_all_documents():
         if filename.lower().endswith(".jsonl")
     ]
     if jsonl_files:
-        # Mapping esplicito del campo testo e metadati (tutti i campi escluso 'text')
         json_reader = JSONReader(
             is_jsonl=True,
-            jq_schema=".text",
-            metadata_jq_schema=". | del(.text)", # "|" crea un filtro, viene prima preso il file poi rimosso "text"
         )
         for file_path in jsonl_files:
             try:
-                documents.extend(json_reader.load_data(file=file_path))
+                documents.extend(json_reader.load_data(input_file=file_path))
             except Exception as e:
                 print(f"Errore nella lettura JSONL {file_path}: {e}")
 
