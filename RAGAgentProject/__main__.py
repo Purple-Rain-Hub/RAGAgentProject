@@ -9,6 +9,17 @@ from RAGAgentProject.load_index import load_index
 
 load_dotenv()
 
+if not os.getenv("OPENAI_API_KEY"):
+    raise RuntimeError(
+        "OPENAI_API_KEY non impostata. Crea un file .env nella root del progetto con la riga 'OPENAI_API_KEY=la_tua_chiave' e riprova."
+    )
+
+# Controllo semplice per le chiavi di Google Search
+if not os.getenv("GOOGLE_API_KEY") or not os.getenv("GOOGLE_ENGINE_KEY"):
+    raise RuntimeError(
+        "Chiavi Google mancanti. Aggiungi 'GOOGLE_API_KEY' e 'GOOGLE_ENGINE_KEY' al file .env e riprova."
+    )
+
 # Query engine verrà inizializzato all'avvio dell'app (contesto async)
 query_engine = None
 
@@ -32,27 +43,29 @@ agent = FunctionAgent(
 )
 
 async def main():
-    global query_engine
-    # Embedding dei documenti + impostiamo il query engine (async)
-    index = await load_index()
-    if index is None:
-        print("Errore: impossibile inizializzare l'indice. Controlla i log sopra.")
-        return
+    try:
+        global query_engine
+        # Embedding dei documenti + impostiamo il query engine (async)
+        index = await load_index()
+        if index is None:
+            raise Exception("impossibile inizializzare l'indice. Controlla i log sopra.")
 
-    query_engine = index.as_query_engine()
-    ctx = Context(agent)
-    while True:
-        print("\n Inserisci la tua domanda (scrivi \"exit\" per uscire o \"reset\" per resettare la chat): \n")
-        query = input()
-        if query == "exit":
-            break
-        if query == "reset":
-            ctx = Context(agent)
-            print("Context resettato.")
-            continue
-        response = await agent.run(query, ctx=ctx)
-        print(response)
-        print("==================")
+        query_engine = index.as_query_engine()
+        ctx = Context(agent)
+        while True:
+            print("\n Inserisci la tua domanda (scrivi \"exit\" per uscire o \"reset\" per resettare la chat): \n")
+            query = input()
+            if query == "exit":
+                break
+            if query == "reset":
+                ctx = Context(agent)
+                print("Context resettato.")
+                continue
+            response = await agent.run(query, ctx=ctx)
+            print(response)
+            print("==================")
+    except Exception as e:
+        print("\nErrore nella funzione main: " + e)
 
 if __name__ == "__main__":
     asyncio.run(main())
