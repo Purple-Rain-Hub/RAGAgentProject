@@ -33,14 +33,19 @@ agent = FunctionAgent(
     system_prompt="""Sei un assistente che cerca tra i documenti e su google per rispondere a delle domande"""
 )
 
-# Creiamo il context e poi glielo forniamo ad ogni query
-ctx = Context(agent)
-
 async def main():
-    print("Inserisci la tua domanda: ")
-    query = input()
-    response = await agent.run(query, ctx=ctx)
-    print(response)
+    ctx = Context(agent)
+    while True:
+        print("Inserisci la tua domanda (scrivi \"exit\" per uscire o \"reset\" per resettare la chat): ")
+        query = input()
+        if query == "exit":
+            break
+        if query == "reset":
+            ctx = Context(agent)
+            print("Context resettato.")
+            continue
+        response = await agent.run(query, ctx=ctx)
+        print(response)
 
 if __name__ == "__main__":
     asyncio.run(main())
